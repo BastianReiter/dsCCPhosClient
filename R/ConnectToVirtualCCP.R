@@ -61,12 +61,12 @@ ConnectToVirtualCCP <- function(CCPData,
   # Try to determine data mode from structure of 'CCPData'
   if (CCPData.Mode == "Auto")
   {
-      if (all(names(CCPData) %in% dsCCPhosClient::Meta.Tables$TableName.Raw) | all(names(CCPData) %in% dsCCPhosClient::Meta.Tables$TableName.Curated))
+      if (all(names(CCPData) %in% dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Source) | all(names(CCPData) %in% dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Refined))
       {
           CCPData.Mode <- "Single"
           dsFredaClient::PrintSoloMessage(c(Info = "Set data mode to 'Single', assuming CCP data from a single site, to be randomly distributed between virtual servers."))
 
-      } else if (all(names(CCPData[[1]]) %in% dsCCPhosClient::Meta.Tables$TableName.Raw) | all(names(CCPData[[1]]) %in% dsCCPhosClient::Meta.Tables$TableName.Curated)) {
+      } else if (all(names(CCPData[[1]]) %in% dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Source) | all(names(CCPData[[1]]) %in% dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Refined)) {
 
           CCPData.Mode <- "Multi"
           dsFredaClient::PrintSoloMessage(c(Info = "Set data mode to 'Multi', assuming multi-site CCP data. Each virtual server will be assigned data from one site."))

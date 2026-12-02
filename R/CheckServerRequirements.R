@@ -21,11 +21,11 @@ CheckServerRequirements <- function(ServerSpecifications = NULL,
                                                          "dsCCPhos",
                                                          "dsTidyverse"),
                                     RequiredFunctions = c(aggregate = "GetReportingObjectDS",
-                                                          assign = "AugmentDataDS",
-                                                          assign = "CurateDataDS",
+                                                          assign = "EnrichDataDS",
+                                                          assign = "RefineDataDS",
                                                           assign = "ExtractFromListDS",
                                                           assign = "DrawSampleDS"),
-                                    RequiredOpalTableNames = dsCCPhosClient::Meta.Tables$TableName.Raw,
+                                    RequiredOpalTableNames = dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Source,
                                     DSConnections = NULL)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
@@ -33,10 +33,10 @@ CheckServerRequirements <- function(ServerSpecifications = NULL,
   # DSConnections <- CCPConnections
   # RequiredPackages = c("dsBase", "dsCCPhos")
   # RequiredFunctions = c(aggregate = "GetReportingObjectDS",
-  #                       assign = "AugmentDataDS",
-  #                       assign = "CurateDataDS",
+  #                       assign = "EnrichDataDS",
+  #                       assign = "RefineDataDS",
   #                       assign = "ExtractFromListDS")
-  # RequiredOpalTableNames = dsCCPhosClient::Meta.Tables$TableName.Raw
+  # RequiredOpalTableNames = dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Source
 
   # --- Argument Validation ---
 

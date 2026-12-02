@@ -2,13 +2,13 @@
 #' ds.CCP.DrawSample
 #'
 #' `r lifecycle::badge("experimental")` \cr\cr
-#' Draw a random sample from Raw Data Set
+#' Draw a random sample from Source Data Set
 #'
 #' Linked to server-side ASSIGN method \code{DrawSampleDS()}
 #'
-#' @param RawDataSetName \code{string} - Name of an RDS \code{list} object on server
+#' @param SourceDataSetName \code{string} - Name of an SDS \code{list} object on server
 #' @param SampleSize \code{integer} - Number of patients per Server
-#' @param SampleName \code{string} - Option to assign subset of 'CCP.RawDataSet' a different object name on servers
+#' @param SampleName \code{string} - Option to assign subset of 'CCP.SourceDataSet' a different object name on servers
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
@@ -18,15 +18,15 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ds.CCP.DrawSample <- function(RawDataSetName = "CCP.RawDataSet",
+ds.CCP.DrawSample <- function(SourceDataSetName = "CCP.SourceDataSet",
                               SampleSize = 100,
-                              SampleName = "RDSSample",
+                              SampleName = "SDSSample",
                               DSConnections = NULL,
                               DS.async = dsFredaClient::Set.DSSettings$DS.async)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- Argument Validation ---
-  assert_that(is.string(RawDataSetName),
+  assert_that(is.string(SourceDataSetName),
               is.count(SampleSize),
               is.string(SampleName),
               is.flag(DS.async))
@@ -40,7 +40,7 @@ ds.CCP.DrawSample <- function(RawDataSetName = "CCP.RawDataSet",
   DSI::datashield.assign(conns = DSConnections,
                          symbol = SampleName,
                          value = call("CCP.DrawSampleDS",
-                                      RawDataSetName.S = RawDataSetName,
+                                      SourceDataSetName.S = SourceDataSetName,
                                       SampleSize.S = SampleSize),
                          async = DS.async)
 

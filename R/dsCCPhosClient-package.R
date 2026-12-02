@@ -10,11 +10,10 @@
 #' @import tidyr
 #' @importFrom dsFredaClient AddCumulativeRow
 #' @importFrom dsFredaClient CheckDSConnections
-#' @importFrom dsFredaClient DisplayTimeSeries
 #' @importFrom dsFredaClient ds.ExtractFromList
 #' @importFrom dsFredaClient ds.FilterTable
 #' @importFrom dsFredaClient ds.GetCrossTab
-#' @importFrom dsFredaClient ds.GetCurationReport
+#' @importFrom dsFredaClient ds.GetRefinementReport
 #' @importFrom dsFredaClient ds.GetDataSetCheck
 #' @importFrom dsFredaClient ds.GetFeatureInfo
 #' @importFrom dsFredaClient ds.GetFrequencyTable
@@ -26,27 +25,19 @@
 #' @importFrom dsFredaClient ds.JoinTables
 #' @importFrom dsFredaClient ds.MakeList
 #' @importFrom dsFredaClient ds.MutateTable
-#' @importFrom dsFredaClient ds.PrepareRawData
+#' @importFrom dsFredaClient ds.PrepareSourceData
 #' @importFrom dsFredaClient ExploreFeature
-#' @importFrom dsFredaClient ExportPlot
 #' @importFrom dsFredaClient GetEligibleValues
 #' @importFrom dsFredaClient GetExplorationData
 #' @importFrom dsFredaClient GetServerOpalDBInfo
 #' @importFrom dsFredaClient GetServerResourcesInfo
 #' @importFrom dsFredaClient GetServerWorkspaceInfo
-#' @importFrom dsFredaClient ggTheme
-#' @importFrom dsFredaClient gtTheme
-#' @importFrom dsFredaClient MakeBoxPlot
-#' @importFrom dsFredaClient MakeColumnPlot
 #' @importFrom dsFredaClient MakeFunctionMessage
 #' @importFrom dsFredaClient PrintMessages
 #' @importFrom magrittr %>%
 ## usethis namespace: end
 NULL
 
-
-#' @export
-dsFredaClient::DisplayTimeSeries
 
 #' @export
 dsFredaClient::ds.ExtractFromList
@@ -58,7 +49,7 @@ dsFredaClient::ds.FilterTable
 dsFredaClient::ds.GetCrossTab
 
 #' @export
-dsFredaClient::ds.GetCurationReport
+dsFredaClient::ds.GetRefinementReport
 
 #' @export
 dsFredaClient::ds.GetDataSetCheck
@@ -94,13 +85,10 @@ dsFredaClient::ds.MakeList
 dsFredaClient::ds.MutateTable
 
 #' @export
-dsFredaClient::ds.PrepareRawData
+dsFredaClient::ds.PrepareSourceData
 
 #' @export
 dsFredaClient::ExploreFeature
-
-#' @export
-dsFredaClient::ExportPlot
 
 #' @export
 dsFredaClient::GetEligibleValues
@@ -116,15 +104,3 @@ dsFredaClient::GetServerResourcesInfo
 
 #' @export
 dsFredaClient::GetServerWorkspaceInfo
-
-#' @export
-dsFredaClient::ggTheme
-
-#' @export
-dsFredaClient::gtTheme
-
-#' @export
-dsFredaClient::MakeBoxPlot
-
-#' @export
-dsFredaClient::MakeColumnPlot
