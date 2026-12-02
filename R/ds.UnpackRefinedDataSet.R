@@ -1,11 +1,11 @@
 
-#' ds.UnpackCuratedDataSet
+#' ds.UnpackRefinedDataSet
 #'
-#' Make tables within Curated Data Set (\code{list} object) directly addressable in R server sessions
+#' Make tables within Refined Data Set (\code{list} object) directly addressable in R server sessions
 #'
 #' Linked to server-side \code{ASSIGN} function \code{ExtractFromListDS()}
 #'
-#' @param CuratedDataSetName \code{string} - Name of Curated Data Set object (list) on server - Default: 'CCP.CuratedDataSet'
+#' @param RefinedDataSetName \code{string} - Name of Refined Data Set object (list) on server - Default: 'CCP.RefinedDataSet'
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
@@ -14,13 +14,13 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ds.UnpackCuratedDataSet <- function(CuratedDataSetName = "CCP.CuratedDataSet",
+ds.UnpackRefinedDataSet <- function(RefinedDataSetName = "CCP.RefinedDataSet",
                                     DSConnections = NULL,
                                     DS.async = dsFredaClient::Set.DSSettings$DS.async)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- Argument Validation ---
-  assert_that(is.string(CuratedDataSetName),
+  assert_that(is.string(RefinedDataSetName),
               is.flag(DS.async))
 
   # Check validity of 'DSConnections' or find them programmatically if none are passed
@@ -32,22 +32,22 @@ ds.UnpackCuratedDataSet <- function(CuratedDataSetName = "CCP.CuratedDataSet",
   Messages <- list()
   Messages$Assignment <- list()
 
-  # Get curated CCP table names
-  CCPTableNames.CDS <- dsCCPhosClient::Meta.Tables$TableName.Curated
+  # Get Refined CCP table names
+  CCPTableNames.RDS <- dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Refined
 
-  for(i in 1:length(CCPTableNames.CDS))
+  for(i in 1:length(CCPTableNames.RDS))
   {
       # Execute server-side assign function
       DSI::datashield.assign(conns = DSConnections,
-                             symbol = paste0("CCP.CDS.", CCPTableNames.CDS[i]),      # E.g. 'CCP.CDS.Metastasis'
+                             symbol = paste0("CCP.RDS.", CCPTableNames.RDS[i]),      # E.g. 'CCP.RDS.Metastasis'
                              value = call("ExtractFromListDS",
-                                          ListName.S = CuratedDataSetName,
-                                          ObjectName.S = CCPTableNames.CDS[i]),
+                                          ListName.S = RefinedDataSetName,
+                                          ObjectName.S = CCPTableNames.RDS[i]),
                              async = DS.async)
 
       # Call helper function to check if object assignment succeeded
       Messages$Assignment <- c(Messages$Assignment,
-                               ds.GetObjectStatus(ObjectName = paste0("CCP.CDS.", CCPTableNames.CDS[i]),
+                               ds.GetObjectStatus(ObjectName = paste0("CCP.RDS.", CCPTableNames.RDS[i]),
                                                   DSConnections = DSConnections,
                                                   DS.async = DS.async))
   }

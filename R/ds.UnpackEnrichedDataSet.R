@@ -1,11 +1,11 @@
 
-#' ds.UnpackAugmentedDataSet
+#' ds.UnpackEnrichedDataSet
 #'
-#' Make tables within Augmented Data Set (\code{list} object) directly addressable in R server sessions.
+#' Make tables within Enriched Data Set (\code{list} object) directly addressable in R server sessions.
 #'
 #' Linked to server-side \code{ASSIGN} method \code{ExtractFromListDS()}
 #'
-#' @param AugmentedDataSetName \code{string} - Name of Augmented Data Set object (\code{list}) on server - Default: 'CCP.AugmentedDataSet'
+#' @param EnrichedDataSetName \code{string} - Name of Enriched Data Set object (\code{list}) on server - Default: 'CCP.EnrichedDataSet'
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
@@ -15,18 +15,18 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ds.UnpackAugmentedDataSet <- function(AugmentedDataSetName = "CCP.AugmentedDataSet",
+ds.UnpackEnrichedDataSet <- function(EnrichedDataSetName = "CCP.EnrichedDataSet",
                                       DSConnections = NULL,
                                       DS.async = dsFredaClient::Set.DSSettings$DS.async)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # AugmentedDataSetName <- "CCP.AugmentedDataSet"
+  # EnrichedDataSetName <- "CCP.EnrichedDataSet"
   # DSConnections <- CCPConnections
   # DS.async <- FALSE
 
   # --- Argument Validation ---
-  assert_that(is.string(AugmentedDataSetName),
+  assert_that(is.string(EnrichedDataSetName),
               is.flag(DS.async))
 
   # Check validity of 'DSConnections' or find them programmatically if none are passed
@@ -38,26 +38,26 @@ ds.UnpackAugmentedDataSet <- function(AugmentedDataSetName = "CCP.AugmentedDataS
   Messages <- list()
   Messages$Assignment <- list()
 
-  # Define ADS table names
-  CCPTableNames.ADS <- c("Patient",
+  # Define EDS table names
+  CCPTableNames.EDS <- c("Patient",
                          "Diagnosis",
                          "Therapy",
                          "DiseaseCourse",
                          "Events")
 
-  for(i in 1:length(CCPTableNames.ADS))
+  for(i in 1:length(CCPTableNames.EDS))
   {
       # Execute server-side assign function
       DSI::datashield.assign(conns = DSConnections,
-                             symbol = paste0("CCP.ADS.", CCPTableNames.ADS[i]),      # E.g. 'CCP.ADS.Events'
+                             symbol = paste0("CCP.EDS.", CCPTableNames.EDS[i]),      # E.g. 'CCP.EDS.Events'
                              value = call("ExtractFromListDS",
-                                          ListName.S = AugmentedDataSetName,
-                                          ObjectName.S = CCPTableNames.ADS[i]),
+                                          ListName.S = EnrichedDataSetName,
+                                          ObjectName.S = CCPTableNames.EDS[i]),
                              async = DS.async)
 
       # Call helper function to check if object assignment succeeded
       Messages$Assignment <- c(Messages$Assignment,
-                               ds.GetObjectStatus(ObjectName = paste0("CCP.ADS.", CCPTableNames.ADS[i]),
+                               ds.GetObjectStatus(ObjectName = paste0("CCP.EDS.", CCPTableNames.EDS[i]),
                                                   DSConnections = DSConnections,
                                                   DS.async = DS.async))
   }

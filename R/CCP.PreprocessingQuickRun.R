@@ -58,66 +58,66 @@ CCP.PreprocessingQuickRun <- function(ServerSpecifications = NULL,
   Time.Initial <- Sys.time()
 
 
-#===  Load Raw Data Set  =======================================================
+#===  Load Source Data Set  =======================================================
 
-  CCP.LoadRawDataSet(ServerSpecifications = ServerSpecifications)
+  CCP.LoadSourceDataSet(ServerSpecifications = ServerSpecifications)
 
   Time.AfterLoading <- Sys.time()
 
 
-#===  Data Curation  ===========================================================
+#===  Data Refinement  ===========================================================
 
-  ds.CurateData(RawDataSetName = "CCP.RawDataSet",
+  ds.RefineData(SourceDataSetName = "CCP.SourceDataSet",
                 Module = "CCP",
-                OutputName = "CCP.CurationOutput",
+                OutputName = "CCP.RefinementOutput",
                 RunAssignmentChecks = FALSE,
                 RunSeparately = RunSeparately)
 
-  Time.AfterCuration <- Sys.time()
+  Time.AfterRefinement <- Sys.time()
 
 
-#===  Data Augmentation  =======================================================
+#===  Data Enrichment  =======================================================
 
-  # Run ds.AugmentData
-  ds.CCP.AugmentData(CuratedDataSetName = "CCP.CuratedDataSet",
-                     MetaDataKey = MetaDataKey,
-                     OutputName = "CCP.AugmentationOutput",
-                     RunAssignmentChecks = FALSE,
-                     RunSeparately = RunSeparately)
+  # Run ds.EnrichData
+  ds.CCP.EnrichData(RefinedDataSetName = "CCP.RefinedDataSet",
+                    MetaDataKey = MetaDataKey,
+                    OutputName = "CCP.EnrichmentOutput",
+                    RunAssignmentChecks = FALSE,
+                    RunSeparately = RunSeparately)
 
-  Time.AfterAugmentation <- Sys.time()
+  Time.AfterEnrichment <- Sys.time()
 
 #-------------------------------------------------------------------------------
 
-  Time.AfterReportAkquisition <- Time.AfterAugmentation
+  Time.AfterReportAkquisition <- Time.AfterEnrichment
 
   if (GetReports == TRUE)
   {
+      # Check SDS
+      SDSTableCheck <- dsFredaClient::ds.GetDataSetCheck(DataSetName = "CCP.SourceDataSet",
+                                                         FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
+                                                         Stage = "Source")
       # Check RDS
-      RDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.RawDataSet",
-                                          Module = "CCP",
-                                          Stage = "Raw")
-      # Check CDS
-      CDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.CuratedDataSet",
-                                          Module = "CCP",
-                                          Stage = "Curated")
-      # Get curation report
-      CurationReport <- ds.GetCurationReport()
+      RDSTableCheck <- dsFredaClient::ds.GetDataSetCheck(DataSetName = "CCP.RefinedDataSet",
+                                                         FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
+                                                         Stage = "Refined")
+      # Get Refinement report
+      RefinementReport <- ds.GetRefinementReport()
 
-      # Check ADS
-      ADSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.AugmentedDataSet",
-                                          Module = "CCP",
-                                          Stage = "Augmented")
+      # Check EDS
+      EDSTableCheck <- dsFredaClient::ds.GetDataSetCheck(DataSetName = "CCP.EnrichedDataSet",
+                                                         FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
+                                                         Stage = "Enriched")
 
-      Report <- list(RDSCheckData = RDSTableCheck,
-                     CDSCheckData = CDSTableCheck,
-                     ADSCheckData = ADSTableCheck,
-                     CurationReport = CurationReport)
+      Report <- list(SDSCheckData = SDSTableCheck,
+                     RDSCheckData = RDSTableCheck,
+                     EDSCheckData = EDSTableCheck,
+                     RefinementReport = RefinementReport)
 
       Time.AfterReportAkquisition <- Sys.time()
   }
 
-  Time.AfterWorkspaceSaving <- Time.AfterAugmentation
+  Time.AfterWorkspaceSaving <- Time.AfterEnrichment
 
   if (SaveWorkspace == TRUE)
   {
@@ -132,9 +132,9 @@ CCP.PreprocessingQuickRun <- function(ServerSpecifications = NULL,
   # Create table of timed durations
   PerformanceMonitor <- tibble(Time.Initialization = Time.Initial,
                                Duration.Loading = as.double(lubridate::as.duration(Time.AfterLoading - Time.Initial)),
-                               Duration.Curation = as.double(lubridate::as.duration(Time.AfterCuration - Time.AfterLoading)),
-                               Duration.Augmentation = as.double(lubridate::as.duration(Time.AfterAugmentation - Time.AfterCuration)),
-                               Duration.ReportAkquisition = as.double(lubridate::as.duration(Time.AfterReportAkquisition - Time.AfterAugmentation)),
+                               Duration.Refinement = as.double(lubridate::as.duration(Time.AfterRefinement - Time.AfterLoading)),
+                               Duration.Enrichment = as.double(lubridate::as.duration(Time.AfterEnrichment - Time.AfterRefinement)),
+                               Duration.ReportAkquisition = as.double(lubridate::as.duration(Time.AfterReportAkquisition - Time.AfterEnrichment)),
                                Duration.WorkspaceSaving = as.double(lubridate::as.duration(Time.AfterWorkspaceSaving - Time.AfterReportAkquisition)))
 
   # Add PerformanceMonitor to 'Report' list

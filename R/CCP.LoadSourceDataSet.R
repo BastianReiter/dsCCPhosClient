@@ -1,8 +1,8 @@
 
-#' CCP.LoadRawDataSet
+#' CCP.LoadSourceDataSet
 #'
 #' `r lifecycle::badge("experimental")` \cr\cr
-#' Load raw data set from Opal data base into R session on servers.
+#' Load Source Data Set (SDS) from Opal data base into R session on servers.
 #'
 #' @param ServerSpecifications \code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of server-specific project names (in case they are differing) - Default: \code{NULL} for virtual project
 #' @param OpalTableNames.Mapping \code{character vector} - Usually the expected/required Opal data base table names. Can optionally be a named vector, with the names being expected names of the Opal data base tables and the vector values being the names of the imported R tables / data.frames.
@@ -17,33 +17,44 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CCP.LoadRawDataSet <- function(ServerSpecifications = NULL,
-                               OpalTableNames.Mapping = setNames(dsCCPhosClient::Meta.Tables$TableName.Curated, nm = dsCCPhosClient::Meta.Tables$TableName.Raw),
-                               OpalTableNames.Dictionary = list(All = setNames(dsCCPhosClient::Meta.Tables$TableName.Raw, nm = dsCCPhosClient::Meta.Tables$TableName.Curated)),      # Include a dictionary mapping curated to raw Opal table names, because some servers might already have adopted 'curated' table names, while others have not.
-                               RunAssignmentChecks = TRUE,
-                               DSConnections = NULL,
-                               DS.async = dsFredaClient::Set.DSSettings$DS.async)
+CCP.LoadSourceDataSet <- function(ServerSpecifications = NULL,
+                                  FREDAModule = dsCCPhosClient::FREDAModule.CCP,
+                                  OpalTableNames.Mapping = NULL,
+                                  OpalTableNames.Dictionary = NULL,
+                                  RunAssignmentChecks = TRUE,
+                                  DSConnections = NULL,
+                                  DS.async = dsFredaClient::Set.DSSettings$DS.async)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
   # ServerSpecifications <- NULL
-  # OpalTableNames.Mapping <- setNames(dsCCPhosClient::Meta.Tables$TableName.Curated,
-  #                                    nm = dsCCPhosClient::Meta.Tables$TableName.Raw)
-  # OpalTableNames.Dictionary <- list(All = setNames(dsCCPhosClient::Meta.Tables$TableName.Raw,
-  #                                                  nm = dsCCPhosClient::Meta.Tables$TableName.Curated))
+  # OpalTableNames.Mapping <- setNames(dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Refined,
+  #                                    nm = dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Source)
+  # OpalTableNames.Dictionary <- list(All = setNames(dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Source,
+  #                                                  nm = dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Refined))
   # RunAssignmentChecks <- TRUE
   # DSConnections <- CCPConnections
   # DS.async <- FALSE
 
   # --- Argument Validation ---
-  assert_that(is.character(OpalTableNames.Mapping),
+  assert_that(is.list(FREDAModule),
               is.flag(RunAssignmentChecks),
               is.flag(DS.async))
   if (!is.null(ServerSpecifications)) { is.data.frame(ServerSpecifications) }
+  if (!is.null(OpalTableNames.Mapping)) { is.character(OpalTableNames.Mapping) }
   if (!is.null(OpalTableNames.Dictionary)) { is.list(OpalTableNames.Dictionary) }
 
   # Check validity of 'DSConnections' or find them programmatically if none are passed
   DSConnections <- dsFredaClient::CheckDSConnections(DSConnections)
+
+#-------------------------------------------------------------------------------
+
+  # If not passed explicitly, take specifications of Opal Table names from passed FREDA Module
+  if (!is.null(OpalTableNames.Mapping)) { OpalTableNames.Mapping <- setNames(FREDAModule$MetaData$Tables$TableName.Refined,
+                                                                             nm = FREDAModule$MetaData$Tables$TableName.Source) }
+
+  if (!is.null(OpalTableNames.Dictionary)) { OpalTableNames.Dictionary = list(All = setNames(FREDAModule$MetaData$Tables$TableName.Source,
+                                                                                             nm = FREDAModule$MetaData$Tables$TableName.Refined)) }      # Include a dictionary mapping Refined to Source Opal table names, because some servers might already have adopted 'Refined' table names, while others have not.
 
 #-------------------------------------------------------------------------------
 
@@ -75,8 +86,8 @@ CCP.LoadRawDataSet <- function(ServerSpecifications = NULL,
                         filter(Server == ServerNames[i],
                                IsAvailable == TRUE,
                                IsRequired == TRUE) %>%
-                        mutate(RTableName = case_when(OpalTableName.Generic %in% names(OpalTableNames.Mapping) ~ paste0("CCP.RDS.", OpalTableNames.Mapping[OpalTableName.Generic]),
-                                                      .default = paste0("CCP.RDS.", OpalTableName.Generic)))
+                        mutate(RTableName = case_when(OpalTableName.Generic %in% names(OpalTableNames.Mapping) ~ paste0("CCP.SDS.", OpalTableNames.Mapping[OpalTableName.Generic]),
+                                                      .default = paste0("CCP.SDS.", OpalTableName.Generic)))
 
       # Loop through available Opal DB tables and assign their content to objects (data.frames) in R session
       for (j in 1:nrow(OpalDBToR))
@@ -106,7 +117,7 @@ CCP.LoadRawDataSet <- function(ServerSpecifications = NULL,
       for(tablename in OpalTableNames.Mapping)
       {
           # Make sure assignment was successful on all servers
-          ObjectStatus_Table <- dsFredaClient::ds.GetObjectStatus(ObjectName = paste0("CCP.RDS.", tablename),
+          ObjectStatus_Table <- dsFredaClient::ds.GetObjectStatus(ObjectName = paste0("CCP.SDS.", tablename),
                                                                   DSConnections = DSConnections,
                                                                   DS.async = DS.async)
 
@@ -122,11 +133,11 @@ CCP.LoadRawDataSet <- function(ServerSpecifications = NULL,
 
 
 #-------------------------------------------------------------------------------
-# Assign list 'CCP.RawDataSet' on all servers
+# Assign list 'CCP.SourceDataSet' on all servers
 #-------------------------------------------------------------------------------
 
   # Create list of vectors (one for each server) containing names of actually existing data.frames
-  ExistingRDSTables <- paste0("CCP.RDS.", OpalTableNames.Mapping) %>%
+  ExistingSDSTables <- paste0("CCP.SDS.", OpalTableNames.Mapping) %>%
                             map(function(tablename)
                                 {
                                     if (!is.na(tablename))
@@ -136,62 +147,62 @@ CCP.LoadRawDataSet <- function(ServerSpecifications = NULL,
                                         return(NULL)
                                     }
                                 }) %>%
-                            set_names(paste0("CCP.RDS.", OpalTableNames.Mapping)) %>%
+                            set_names(paste0("CCP.SDS.", OpalTableNames.Mapping)) %>%
                             list_transpose() %>%
                             map(\(TableNames) names(TableNames[TableNames == TRUE]))
 
-  # For every server, consolidate all existing Raw Data Set tables in one list object called "CCP.RawDataSet"
-  ExistingRDSTables %>%
-      iwalk(function(RDSTableNames, servername)
+  # For every server, consolidate all existing Source Data Set tables in one list object called "CCP.SourceDataSet"
+  ExistingSDSTables %>%
+      iwalk(function(SDSTableNames, servername)
             {
-                # Note: Tables within list 'CCP.RawDataSet' are named WITHOUT prefix 'CCP.RDS.'
-                dsFredaClient::ds.MakeList(ObjectNames = setNames(object = RDSTableNames,
-                                                                  nm = str_remove(RDSTableNames, "CCP.RDS.")),
-                                           OutputName = "CCP.RawDataSet",
+                # Note: Tables within list 'CCP.SourceDataSet' are named WITHOUT prefix 'CCP.SDS.'
+                dsFredaClient::ds.MakeList(ObjectNames = setNames(object = SDSTableNames,
+                                                                  nm = str_remove(SDSTableNames, "CCP.SDS.")),
+                                           OutputName = "CCP.SourceDataSet",
                                            DSConnections = DSConnections[servername],
                                            DS.async = DS.async)
            })
 
   if (RunAssignmentChecks == TRUE)
   {
-      # Make sure assignment of CCP.RawDataSet was successful on all servers
-      ObjectStatus_RawDataSet <- dsFredaClient::ds.GetObjectStatus(ObjectName = "CCP.RawDataSet",
+      # Make sure assignment of CCP.SourceDataSet was successful on all servers
+      ObjectStatus_SourceDataSet <- dsFredaClient::ds.GetObjectStatus(ObjectName = "CCP.SourceDataSet",
                                                                    DSConnections = DSConnections,
                                                                    DS.async = DS.async)
 
-      # Add info about CCP.RawDataSet assignment to Messages
+      # Add info about CCP.SourceDataSet assignment to Messages
       Messages$Assignment <- c(Messages$Assignment,
-                               ObjectStatus_RawDataSet$ObjectValidity)
+                               ObjectStatus_SourceDataSet$ObjectValidity)
   }
 
 
 #-------------------------------------------------------------------------------
-# Perform RDS preparation tasks
+# Perform SDS preparation tasks
 #-------------------------------------------------------------------------------
 
-  RDSPreparation <- dsFredaClient::ds.PrepareRawData(RawDataSetName = "CCP.RawDataSet",
-                                                     Module = "CCP",
-                                                     RDSTableNames = dsCCPhosClient::Meta.Tables$TableName.Curated,
-                                                     FeatureNames.Dictionary = list(),#GeneralCondition = c("_id" = "GeneralConditionID")),
-                                                                                  #OtherClassification = c("_id" = "OtherClassificationID")),
-                                                                                  #Surgery = c("OPS-Version" = "OPSVersion")),
-                                                                                  #TherapyRecommendation = c("_id" = "TherapyRecommendationID")),
-                                                     FeatureNames.FuzzyStringMatching.Run = FALSE,
-                                                     AddIDFeature.Do = FALSE,
-                                                     Conversion.IntoCharacter = "All",
-                                                     Conversion.DateIntoPOSIXct = NULL,
-                                                     CurateFeatureNames = TRUE,
-                                                     PrintMessages = FALSE,
-                                                     DSConnections = DSConnections,
-                                                     DS.async = DS.async)
+  SDSPreparation <- dsFredaClient::ds.PrepareSourceData(SourceDataSetName = "CCP.SourceDataSet",
+                                                        FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
+                                                        FeatureNames.Dictionary = list(),#GeneralCondition = c("_id" = "GeneralConditionID")),
+                                                                                     #OtherClassification = c("_id" = "OtherClassificationID")),
+                                                                                    #Surgery = c("OPS-Version" = "OPSVersion")),
+                                                                                    #TherapyRecommendation = c("_id" = "TherapyRecommendationID")),
+                                                        FeatureNames.FuzzyStringMatching.Run = FALSE,
+                                                        AddIDFeature.Do = FALSE,
+                                                        Conversion.IntoCharacter = "All",
+                                                        Conversion.IntoDate = NULL,
+                                                        Conversion.IntoPOSIXct = NULL,
+                                                        RecodeFeatureNames = TRUE,
+                                                        PrintMessages = FALSE,
+                                                        DSConnections = DSConnections,
+                                                        DS.async = DS.async)
 
-  Messages$RDSPreparation <- c(Topic = "Initial preparation of CCP RawDataSet")
+  Messages$SDSPreparation <- c(Topic = "Initial preparation of CCP SourceDataSet")
 
-  for (i in 1:length(RDSPreparation))
+  for (i in 1:length(SDSPreparation))
   {
-      Messages$RDSPreparation <- c(Messages$RDSPreparation,
-                                   Subtopic = names(RDSPreparation[i]),
-                                   RDSPreparation[[i]])
+      Messages$SDSPreparation <- c(Messages$SDSPreparation,
+                                   Subtopic = names(SDSPreparation[i]),
+                                   SDSPreparation[[i]])
   }
 
 

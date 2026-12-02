@@ -58,15 +58,15 @@ TestData <- readRDS("../Data/CCP/CCPTestData2026.rds")
 
 # Using test data from servers
 # TestDataReal <- readRDS("../dsFreda/Development/Test/ServersTestData.rds") %>% purrr::pluck("Berlin")
-# TableNameLookup <- dsCCPhos::Meta.Tables %>% select(TableName.Curated, TableName.Raw) %>% tibble::deframe()
+# TableNameLookup <- dsCCPhos::FREDAModule.CCP$MetaData$Tables %>% select(TableName.Refined, TableName.Source) %>% tibble::deframe()
 # names(TestDataReal) <- TableNameLookup[names(TestDataReal)]
 #
 # TestDataReal <- TestDataReal %>%
 #                     imap(function(Table, tablename)
 #                          {
 #                             # Create named vector to look up matching feature names in meta data ('OldName' = 'NewName')
-#                             Lookup <- dsCCPhos::Meta.Features %>% filter(TableName.Raw == tablename) %>% pull(FeatureName.Curated)
-#                             names(Lookup) <- dsCCPhos::Meta.Features %>% filter(TableName.Raw == tablename) %>% pull(FeatureName.Raw)
+#                             Lookup <- dsCCPhos::FREDAModule.CCP$MetaData$Features %>% filter(TableName.Source == tablename) %>% pull(FeatureName.Refined)
+#                             names(Lookup) <- dsCCPhos::FREDAModule.CCP$MetaData$Features %>% filter(TableName.Source == tablename) %>% pull(FeatureName.Source)
 #
 #                             if (length(Table) > 0)
 #                             {
@@ -110,38 +110,38 @@ CheckServerRequirements()
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Load Raw Data Set (RDS) from Opal data base to R sessions on servers
+# Load Source Data Set (SDS) from Opal data base to R sessions on servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-CCP.LoadRawDataSet(ServerSpecifications = NULL)
+CCP.LoadSourceDataSet(ServerSpecifications = NULL)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Check RDS tables for existence and completeness
+# Check SDS tables for existence and completeness
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-RDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.RawDataSet",
+SDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.SourceDataSet",
                                     Module = "CCP",
-                                    Stage = "Raw")
+                                    Stage = "Source")
 
-View(RDSTableCheck$TableStatus)
+View(SDSTableCheck$TableStatus)
 
-View(RDSTableCheck$TableRowCounts$Diagnosis)
-View(RDSTableCheck$FeatureExistence$Diagnosis)
-View(RDSTableCheck$FeatureTypes$Diagnosis)
-View(RDSTableCheck$NonMissingValueRates$Diagnosis)
+View(SDSTableCheck$TableRowCounts$Diagnosis)
+View(SDSTableCheck$FeatureExistence$Diagnosis)
+View(SDSTableCheck$FeatureTypes$Diagnosis)
+View(SDSTableCheck$NonMissingValueRates$Diagnosis)
 
-RDSTableCheck$TableStatus
+SDSTableCheck$TableStatus
 
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Validate RDS data
+# Validate SDS data
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# RDSValidationReports <- ds.GetRDSValidationReport()
+# SDSValidationReports <- ds.GetSDSValidationReport()
 
-# ValidationSummaries <- RDSValidationReports %>%
+# ValidationSummaries <- SDSValidationReports %>%
 #                             map(function(Server)
 #                                 {
 #                                     map()
@@ -154,50 +154,53 @@ RDSTableCheck$TableStatus
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Optionally: Draw random sample from Raw Data Set on servers
+# Optionally: Draw random sample from Source Data Set on servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-ds.CCP.DrawSample(RawDataSetName = "CCP.RawDataSet",
+ds.CCP.DrawSample(SourceDataSetName = "CCP.SourceDataSet",
                   SampleSize = 2000,
-                  SampleName = "RDSSample")
+                  SampleName = "SDSSample")
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Transform Raw Data Set (RDS) into Curated Data Set (CDS)
+# Transform Source Data Set (SDS) into Refined Data Set (RDS)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# Transform Raw Data Set (RDS) into Curated Data Set (CDS) (using default settings)
-dsFredaClient::ds.CurateData(RawDataSetName = "CCP.RawDataSet",
+# Transform Source Data Set (SDS) into Refined Data Set (RDS) (using default settings)
+dsFredaClient::ds.RefineData(SourceDataSetName = "CCP.SourceDataSet",
                              Module = "CCP",
-                             OutputName = "CCP.CurationOutput")
+                             OutputName = "CCP.RefinementOutput")
 
-CDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.CuratedDataSet",
-                                    Stage = "Curated")
+RDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.RefinedDataSet",
+                                    Stage = "Refined")
 
-# Get curation report
-CurationReport <- ds.GetCurationReport(Module = "CCP")
+# Get Refinement report
+RefinementReport <- ds.GetRefinementReport(Module = "CCP")
 
-# CurationReport <- readRDS("PreprocessingReports_20260616.rds") %>%
-#                       purrr::pluck("Reports", "CurationReport")
+# RefinementReport <- readRDS("PreprocessingReports_20260616.rds") %>%
+#                       purrr::pluck("Reports", "RefinementReport")
 
 
-FredaGUI::Widget.CurationReport(Module = "CCP",
-                                CurationReport = CurationReport)
+FredaGUI::Widget.RefinementReport(Module = "CCP",
+                                RefinementReport = RefinementReport)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Transform Curated Data Set (CDS) into Augmented Data Set (ADS)
+# Transform Refined Data Set (RDS) into Enriched Data Set (EDS)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# Run ds.AugmentData
-ds.CCP.AugmentData(CuratedDataSetName = "CCP.CuratedDataSet",
+# Run ds.EnrichData
+ds.CCP.EnrichData(RefinedDataSetName = "CCP.RefinedDataSet",
                    MetaDataKey = "26e007815c68f4b3dbb5f9c0c218eb505a3ea1c485e96659",
-                   OutputName = "CCP.AugmentationOutput")
+                   OutputName = "CCP.EnrichmentOutput")
 
-ADSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.AugmentedDataSet",
+EDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.EnrichedDataSet",
                                     Module = "CCP",
-                                    Stage = "Augmented")
+                                    Stage = "Enriched")
 
+
+FredaGUI::Widget.DataSetCheck(SDSCheckData = SDSTableCheck,
+                              RDSCheckData = RDSTableCheck)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -213,7 +216,7 @@ ServerWorkspaceInfo <- GetServerWorkspaceInfo()
 View(ServerWorkspaceInfo$Overview$All)
 
 # Detailed meta data of a particular object (also part of ServerWorkspaceInfo)
-ObjectMetaData <- ds.GetObjectMetaData(ObjectName = "CDS_Patient")
+ObjectMetaData <- ds.GetObjectMetaData(ObjectName = "RDS_Patient")
 
 # Explore Object meta data: Structural overview
 View(ObjectMetaData$ServerA$Structure)
@@ -223,7 +226,7 @@ ObjectMetaData$FirstEligible$DataTypes["PatientID"]
 
 
 
-Exploration <-dsFredaClient::GetExplorationData(OrderList = list(CCP.ADS.Diagnosis = c("ICD10Code",
+Exploration <-dsFredaClient::GetExplorationData(OrderList = list(CCP.EDS.Diagnosis = c("ICD10Code",
                                                                                        "ICDOTopographyCode",
                                                                                        "LocalizationSide",
                                                                                        "ICDOMorphologyCode",
@@ -236,7 +239,7 @@ Exploration <-dsFredaClient::GetExplorationData(OrderList = list(CCP.ADS.Diagnos
                                                                                        "PatientAgeAtDiagnosis",
                                                                                        "TimeDiagnosisToDeath",
                                                                                        "TimeFollowUp"),
-                                                                 CCP.ADS.Patient = c("Sex",
+                                                                 CCP.EDS.Patient = c("Sex",
                                                                                      "LastVitalStatus",
                                                                                      "CausesOfDeath",
                                                                                      "CountDiagnoses")))
@@ -248,15 +251,15 @@ Proc <- Widget.ServerExplorer(ServerWorkspaceInfo = ServerWorkspaceInfo,
                               RunAutonomously = TRUE,
                               UseVirtualConnections = FALSE)
 
-CCPhosApp::Widget.ServerExplorer()
+FredaGUI::Widget.ServerExplorer()
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Process ADS tables
+# Process EDS tables
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Messages <- ds.JoinTables(TableNameA = "CCP.ADS.Patient",
-                          TableNameB = "CCP.ADS.Diagnosis",
+Messages <- ds.JoinTables(TableNameA = "CCP.EDS.Patient",
+                          TableNameB = "CCP.EDS.Diagnosis",
                           ByStatement = "PatientID",
                           OutputName = "AnalysisData")
 
@@ -265,14 +268,14 @@ Messages <- ds.JoinTables(TableNameA = "CCP.ADS.Patient",
 # Data Exploration
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-CohortDescription <- ds.GetCohortDescription(DataSetName = "CCP.AugmentedDataSet",
-                                             Stage = "Augmented")
+CohortDescription <- ds.GetCohortDescription(DataSetName = "CCP.EnrichedDataSet",
+                                             Stage = "Enriched")
 
 
 
 
 
-ICD10 <- dsFredaClient::ds.GetFrequencyTable(TableName = "CCP.ADS.Diagnosis",
+ICD10 <- dsFredaClient::ds.GetFrequencyTable(TableName = "CCP.EDS.Diagnosis",
                               FeatureName = "ICD10Code",
                               MaxNumberCategories = 100)
 
@@ -322,7 +325,7 @@ Plot <- CohortDescription$AgeDistribution %>%
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
-TestCrossTab <- ds.GetCrossTab(TableName = "CCP.ADS.Patient",
+TestCrossTab <- ds.GetCrossTab(TableName = "CCP.EDS.Patient",
                        FeatureNames = c("Sex", "LastVitalStatus"),
                        RemoveNA = TRUE)
 
@@ -334,7 +337,7 @@ TestCrossTab <- ds.GetCrossTab(TableName = "CCP.ADS.Patient",
 
 
 
-ds.MutateTable(TableName = "ADS.Diagnosis",
+ds.MutateTable(TableName = "EDS.Diagnosis",
                MutateExpression = "UICCStageClassification = case_when(str_starts(TNM.T, '3') ~ 'III', .default = '<NA>')",
                OutputName = "TestUICC")
 
@@ -373,7 +376,7 @@ Test <- ds.GetFeatureInfo(TableName = "AnalysisDataSet",
 Test <- ds.GetSampleStatistics(TableName = "AnalysisDataSet",
                                MetricFeatureName = "PatientAgeAtDiagnosis")
 
-Test <- ds.GetFrequencyTable(TableName = "ADS_Diagnosis",
+Test <- ds.GetFrequencyTable(TableName = "EDS_Diagnosis",
                              FeatureName = "TNM_T",
                              MaxNumberCategories = 20)
 
@@ -415,34 +418,34 @@ Test <- ExploreFeature(TableName = "AnalysisDataSet",
 
 
 
-ds.GetObjectMetaData(ObjectName = "AugmentationOutput")
+ds.GetObjectMetaData(ObjectName = "EnrichmentOutput")
 
 
-ds.mean(x = "ADS_Patients$PatientAgeAtDiagnosis",
+ds.mean(x = "EDS_Patients$PatientAgeAtDiagnosis",
         datasources = CCPConnections)
 
 
-MetaData_ADS_Patients <- ds.GetObjectMetaData(ObjectName = "ADS_Patients")
+MetaData_EDS_Patients <- ds.GetObjectMetaData(ObjectName = "EDS_Patients")
 
-View(MetaData_ADS_Patients$ServerA$ContentOverview)
+View(MetaData_EDS_Patients$ServerA$ContentOverview)
 
 
-SampleStatistics <- ds.GetSampleStatistics(TableName = "ADS_Patients",
+SampleStatistics <- ds.GetSampleStatistics(TableName = "EDS_Patients",
                                            MetricFeatureName = "PatientAgeAtDiagnosis")
 
 
 TestPlot <- MakeBoxPlot(SampleStatistics = SampleStatistics,
                         AxisTitle_y = "Patient age at diagnosis",
-                        FillPalette = c("All" = CCPhosColors$MediumGrey,
-                                        "ServerA" = CCPhosColors$Primary,
-                                        "ServerB" = CCPhosColors$Secondary,
-                                        "ServerC" = CCPhosColors$Tertiary))
+                        FillPalette = c("All" = Freda::FredaColors$MediumGrey,
+                                        "ServerA" = Freda::FredaColors$Primary,
+                                        "ServerB" = Freda::FredaColors$Secondary,
+                                        "ServerC" = Freda::FredaColors$Tertiary))
 
 TestPlot
 
 
-# dsSurvivalClient::ds.Surv(time = "ADS_Patients$TimeFollowUp",
-#                           event = "ADS_Patients$IsDocumentedDeceased",
+# dsSurvivalClient::ds.Surv(time = "EDS_Patients$TimeFollowUp",
+#                           event = "EDS_Patients$IsDocumentedDeceased",
 #                           objectname = "TestSurv",
 #                           datasources = CCPConnections)
 #

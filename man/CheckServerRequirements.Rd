@@ -7,9 +7,10 @@
 CheckServerRequirements(
   ServerSpecifications = NULL,
   RequiredPackages = c("dsBase", "dsCCPhos", "dsTidyverse"),
-  RequiredFunctions = c(aggregate = "GetReportingObjectDS", assign = "AugmentDataDS",
-    assign = "CurateDataDS", assign = "ExtractFromListDS", assign = "DrawSampleDS"),
-  RequiredOpalTableNames = dsCCPhosClient::Meta.Tables$TableName.Raw,
+  RequiredFunctions = c(aggregate = "GetReportingObjectDS", assign = "EnrichDataDS",
+    assign = "RefineDataDS", assign = "ExtractFromListDS", assign = "DrawSampleDS"),
+  RequiredOpalTableNames =
+    dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Source,
   DSConnections = NULL
 )
 }
