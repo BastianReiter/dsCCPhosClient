@@ -38,10 +38,10 @@ CCP.LoadSourceDataSet <- function(ServerSpecifications = NULL,
 
   # --- Argument Validation ---
   assert_that(is.list(FREDAModule),
-              is.character(OpalTableNames.Mapping),
               is.flag(RunAssignmentChecks),
               is.flag(DS.async))
   if (!is.null(ServerSpecifications)) { is.data.frame(ServerSpecifications) }
+  if (!is.null(OpalTableNames.Mapping)) { is.character(OpalTableNames.Mapping) }
   if (!is.null(OpalTableNames.Dictionary)) { is.list(OpalTableNames.Dictionary) }
 
   # Check validity of 'DSConnections' or find them programmatically if none are passed
