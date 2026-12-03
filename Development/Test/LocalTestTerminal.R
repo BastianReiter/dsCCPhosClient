@@ -172,6 +172,7 @@ dsFredaClient::ds.RefineData(SourceDataSetName = "CCP.SourceDataSet",
                              OutputName = "CCP.RefinementOutput")
 
 RDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.RefinedDataSet",
+                                    FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
                                     Stage = "Refined")
 
 # Get Refinement report
