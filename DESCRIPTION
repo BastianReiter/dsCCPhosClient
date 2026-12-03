@@ -23,7 +23,7 @@ Imports:
     tibble,
     tidyr
 Suggests:
-    FredaGUI,
+    dsFredaGUI,
     dsBase,
     dsCCPhos,
     DSLite,
@@ -38,10 +38,10 @@ Suggests:
 Depends: 
     R (>= 4.3.0)
 LazyData: true
-Remotes: 
-    BastianReiter/FredaGUI,
+Remotes:
     BastianReiter/dsCCPhos,
     BastianReiter/dsFredaClient,
+    BastianReiter/dsFredaGUI,
     datashield/dsBase,
     datashield/dsBaseClient
 Config/roxygen2/version: 8.1.1
