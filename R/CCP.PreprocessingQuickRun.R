@@ -102,7 +102,7 @@ CCP.PreprocessingQuickRun <- function(ServerSpecifications = NULL,
                                                          FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
                                                          Stage = "Refined")
       # Get Refinement report
-      RefinementReport <- ds.GetRefinementReport()
+      RefinementReport <- ds.GetRefinementReport(FREDAModulePointer = "dsCCPhos::FREDAModule.CCP")
 
       # Check EDS
       EDSTableCheck <- dsFredaClient::ds.GetDataSetCheck(DataSetName = "CCP.EnrichedDataSet",
