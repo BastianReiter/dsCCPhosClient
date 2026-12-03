@@ -50,11 +50,11 @@ CCP.LoadSourceDataSet <- function(ServerSpecifications = NULL,
 #-------------------------------------------------------------------------------
 
   # If not passed explicitly, take specifications of Opal Table names from passed FREDA Module
-  if (!is.null(OpalTableNames.Mapping)) { OpalTableNames.Mapping <- setNames(FREDAModule$MetaData$Tables$TableName.Refined,
-                                                                             nm = FREDAModule$MetaData$Tables$TableName.Source) }
+  if (is.null(OpalTableNames.Mapping)) { OpalTableNames.Mapping <- setNames(FREDAModule$MetaData$Tables$TableName.Refined,
+                                                                            nm = FREDAModule$MetaData$Tables$TableName.Source) }
 
-  if (!is.null(OpalTableNames.Dictionary)) { OpalTableNames.Dictionary = list(All = setNames(FREDAModule$MetaData$Tables$TableName.Source,
-                                                                                             nm = FREDAModule$MetaData$Tables$TableName.Refined)) }      # Include a dictionary mapping Refined to Source Opal table names, because some servers might already have adopted 'Refined' table names, while others have not.
+  if (is.null(OpalTableNames.Dictionary)) { OpalTableNames.Dictionary = list(All = setNames(FREDAModule$MetaData$Tables$TableName.Source,
+                                                                                            nm = FREDAModule$MetaData$Tables$TableName.Refined)) }      # Include a dictionary mapping Refined to Source Opal table names, because some servers might already have adopted 'Refined' table names, while others have not.
 
 #-------------------------------------------------------------------------------
 
