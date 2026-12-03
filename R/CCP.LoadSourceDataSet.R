@@ -5,6 +5,7 @@
 #' Load Source Data Set (SDS) from Opal data base into R session on servers.
 #'
 #' @param ServerSpecifications \code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of server-specific project names (in case they are differing) - Default: \code{NULL} for virtual project
+#' @param FREDAModule \code{list} - A FREDA module containing meta data and processing settings
 #' @param OpalTableNames.Mapping \code{character vector} - Usually the expected/required Opal data base table names. Can optionally be a named vector, with the names being expected names of the Opal data base tables and the vector values being the names of the imported R tables / data.frames.
 #' @param OpalTableNames.Dictionary Optional \code{list} of named \code{character vectors} - To enable server-specific mapping of deviating to required Opal data base table names. Names of list elements must match server names. For rules that should be applied on all servers, choose form \code{list(All = c('LookupName' = 'RequiredName'))}.
 #' @param RunAssignmentChecks \code{logical} Indicating whether assignment checks should be performed or omitted for reduced execution time - Default: \code{TRUE}
@@ -56,6 +57,9 @@ CCP.LoadSourceDataSet <- function(ServerSpecifications = NULL,
   if (is.null(OpalTableNames.Dictionary)) { OpalTableNames.Dictionary = list(All = setNames(FREDAModule$MetaData$Tables$TableName.Source,
                                                                                             nm = FREDAModule$MetaData$Tables$TableName.Refined)) }      # Include a dictionary mapping Refined to Source Opal table names, because some servers might already have adopted 'Refined' table names, while others have not.
 
+  # If argument 'OpalTableNames.Mapping' is an unnamed vector, set vector values as names
+  if (is.null(names(OpalTableNames.Mapping))) { names(OpalTableNames.Mapping) <- OpalTableNames.Mapping }
+
 #-------------------------------------------------------------------------------
 
   # Initiate output messaging objects
@@ -64,9 +68,6 @@ CCP.LoadSourceDataSet <- function(ServerSpecifications = NULL,
 
   # Get server names
   ServerNames <- names(DSConnections)
-
-  # If argument 'OpalTableNames.Mapping' is an unnamed vector, set vector values as names
-  if (is.null(names(OpalTableNames.Mapping))) { names(OpalTableNames.Mapping) <- OpalTableNames.Mapping }
 
   # Check Opal table availability
   OpalDBInfo <- dsFredaClient::GetServerOpalDBInfo(ServerSpecifications = ServerSpecifications,
@@ -166,13 +167,13 @@ CCP.LoadSourceDataSet <- function(ServerSpecifications = NULL,
   if (RunAssignmentChecks == TRUE)
   {
       # Make sure assignment of CCP.SourceDataSet was successful on all servers
-      ObjectStatus_SourceDataSet <- dsFredaClient::ds.GetObjectStatus(ObjectName = "CCP.SourceDataSet",
+      ObjectStatus.SourceDataSet <- dsFredaClient::ds.GetObjectStatus(ObjectName = "CCP.SourceDataSet",
                                                                    DSConnections = DSConnections,
                                                                    DS.async = DS.async)
 
       # Add info about CCP.SourceDataSet assignment to Messages
       Messages$Assignment <- c(Messages$Assignment,
-                               ObjectStatus_SourceDataSet$ObjectValidity)
+                               ObjectStatus.SourceDataSet$ObjectValidity)
   }
 
 

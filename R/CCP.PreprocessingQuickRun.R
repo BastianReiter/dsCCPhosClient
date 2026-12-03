@@ -68,7 +68,7 @@ CCP.PreprocessingQuickRun <- function(ServerSpecifications = NULL,
 #===  Data Refinement  ===========================================================
 
   ds.RefineData(SourceDataSetName = "CCP.SourceDataSet",
-                Module = "CCP",
+                FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
                 OutputName = "CCP.RefinementOutput",
                 RunAssignmentChecks = FALSE,
                 RunSeparately = RunSeparately)

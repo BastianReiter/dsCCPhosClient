@@ -41,7 +41,5 @@ LazyData: true
 Remotes:
     BastianReiter/dsCCPhos,
     BastianReiter/dsFredaClient,
-    BastianReiter/dsFredaGUI,
-    datashield/dsBase,
-    datashield/dsBaseClient
+    BastianReiter/dsFredaGUI
 Config/roxygen2/version: 8.1.1

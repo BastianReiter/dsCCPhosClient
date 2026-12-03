@@ -121,7 +121,7 @@ CCP.LoadSourceDataSet(ServerSpecifications = NULL)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 SDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.SourceDataSet",
-                                    Module = "CCP",
+                                    FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
                                     Stage = "Source")
 
 View(SDSTableCheck$TableStatus)
@@ -168,21 +168,21 @@ ds.CCP.DrawSample(SourceDataSetName = "CCP.SourceDataSet",
 
 # Transform Source Data Set (SDS) into Refined Data Set (RDS) (using default settings)
 dsFredaClient::ds.RefineData(SourceDataSetName = "CCP.SourceDataSet",
-                             Module = "CCP",
+                             FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
                              OutputName = "CCP.RefinementOutput")
 
 RDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.RefinedDataSet",
                                     Stage = "Refined")
 
 # Get Refinement report
-RefinementReport <- ds.GetRefinementReport(Module = "CCP")
+RefinementReport <- ds.GetRefinementReport(FREDAModulePointer = "dsCCPhos::FREDAModule.CCP")
 
 # RefinementReport <- readRDS("PreprocessingReports_20260616.rds") %>%
 #                       purrr::pluck("Reports", "RefinementReport")
 
 
-FredaGUI::Widget.RefinementReport(Module = "CCP",
-                                RefinementReport = RefinementReport)
+dsFredaGUI::ds.Widget.RefinementReport(FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
+                                       RefinementReport = RefinementReport)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -195,7 +195,7 @@ ds.CCP.EnrichData(RefinedDataSetName = "CCP.RefinedDataSet",
                    OutputName = "CCP.EnrichmentOutput")
 
 EDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.EnrichedDataSet",
-                                    Module = "CCP",
+                                    FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
                                     Stage = "Enriched")
 
 

@@ -17,6 +17,8 @@ CCP.LoadSourceDataSet(
 \arguments{
 \item{ServerSpecifications}{\code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of server-specific project names (in case they are differing) - Default: \code{NULL} for virtual project}
 
+\item{FREDAModule}{\code{list} - A FREDA module containing meta data and processing settings}
+
 \item{OpalTableNames.Mapping}{\code{character vector} - Usually the expected/required Opal data base table names. Can optionally be a named vector, with the names being expected names of the Opal data base tables and the vector values being the names of the imported R tables / data.frames.}
 
 \item{OpalTableNames.Dictionary}{Optional \code{list} of named \code{character vectors} - To enable server-specific mapping of deviating to required Opal data base table names. Names of list elements must match server names. For rules that should be applied on all servers, choose form \code{list(All = c('LookupName' = 'RequiredName'))}.}
