@@ -4,12 +4,12 @@
 #' `r lifecycle::badge("experimental")` \cr\cr
 #' Perform a complete data preprocessing run of FREDA and CCPhos functionality with default settings.
 #'
-#' @param ServerSpecifications \code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of server-specific project names (in case they are differing) - Default: \code{NULL} for virtual project
-#' @param GetReports \code{logical} - Indicating whether reporting objects should be obtained from the servers. Can be set to \code{FALSE} to save time. - Default: \code{TRUE}
+#' @param SiteSpecifications \code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of Site-specific project names (in case they are differing) - Default: \code{NULL} for virtual project
+#' @param GetReports \code{logical} - Indicating whether reporting objects should be obtained from the sites. Can be set to \code{FALSE} to save time. - Default: \code{TRUE}
 #' @param RunAssignmentChecks \code{logical} Indicating whether assignment checks should be performed or omitted for reduced execution time - Default: \code{TRUE}
-#' @param RunSeparately \code{logical} - Indicating whether time-consuming functions should be run separately for each server. This can be done for testing purposes or if timeout issues arise. - Default: \code{FALSE}
-#' @param SaveWorkspace \code{logical} - Whether server-side R session workspaces should be saved after preprocessing. Default - \code{FALSE}
-#' @param SaveWorkspace.Name \code{string} - The name of server-side R session workspaces saves - Default: 'Workspace_(Timestamp)'
+#' @param RunSeparately \code{logical} - Indicating whether time-consuming functions should be run separately for each site. This can be done for testing purposes or if timeout issues arise. - Default: \code{FALSE}
+#' @param SaveWorkspace \code{logical} - Whether sites' R session workspaces should be saved after preprocessing. Default - \code{FALSE}
+#' @param SaveWorkspace.Name \code{string} - The name of sites' R session workspaces saves - Default: 'Workspace_(Timestamp)'
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
@@ -19,7 +19,7 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CCP.PreprocessingQuickRun <- function(ServerSpecifications = NULL,
+CCP.PreprocessingQuickRun <- function(SiteSpecifications = NULL,
                                       MetaDataKey = NULL,
                                       GetReports = TRUE,
                                       RunAssignmentChecks = FALSE,
@@ -31,7 +31,7 @@ CCP.PreprocessingQuickRun <- function(ServerSpecifications = NULL,
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # ServerSpecifications <- NULL
+  # SiteSpecifications <- NULL
   # RunAssignmentChecks <- TRUE
   # RunSeparately <- FALSE
   # SaveWorkspace <- TRUE
@@ -46,7 +46,7 @@ CCP.PreprocessingQuickRun <- function(ServerSpecifications = NULL,
               is.flag(SaveWorkspace),
               is.string(SaveWorkspace.Name),
               is.flag(DS.async))
-  if (!is.null(ServerSpecifications)) { is.data.frame(ServerSpecifications) }
+  if (!is.null(SiteSpecifications)) { is.data.frame(SiteSpecifications) }
 
   # Check validity of 'DSConnections' or find them programmatically if none are passed
   DSConnections <- CheckDSConnections(DSConnections)
@@ -60,7 +60,7 @@ CCP.PreprocessingQuickRun <- function(ServerSpecifications = NULL,
 
 #===  Load Source Data Set  =======================================================
 
-  CCP.LoadSourceDataSet(ServerSpecifications = ServerSpecifications)
+  CCP.LoadSourceDataSet(SiteSpecifications = SiteSpecifications)
 
   Time.AfterLoading <- Sys.time()
 
@@ -121,10 +121,10 @@ CCP.PreprocessingQuickRun <- function(ServerSpecifications = NULL,
 
   if (SaveWorkspace == TRUE)
   {
-      # Save workspaces on servers
+      # Save workspaces at sites
       DSI::datashield.workspace_save(conns = CCPConnections, ws = SaveWorkspace.Name)
 
-      dsFredaClient::PrintSoloMessage(c(Success = paste0("Workspace of server-side R sessions saved under the name '", SaveWorkspace.Name, "'.")))
+      dsFredaClient::PrintSoloMessage(c(Success = paste0("Workspace of sites' R sessions saved under the name '", SaveWorkspace.Name, "'.")))
 
       Time.AfterWorkspaceSaving <- Sys.time()
   }

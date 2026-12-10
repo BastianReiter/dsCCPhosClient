@@ -1,11 +1,11 @@
 
 #' ds.UnpackEnrichedDataSet
 #'
-#' Make tables within Enriched Data Set (\code{list} object) directly addressable in R server sessions.
+#' Make tables within Enriched Data Set (\code{list} object) directly addressable in sites' R server sessions.
 #'
 #' Linked to server-side \code{ASSIGN} method \code{ExtractFromListDS()}
 #'
-#' @param EnrichedDataSetName \code{string} - Name of Enriched Data Set object (\code{list}) on server - Default: 'CCP.EnrichedDataSet'
+#' @param EnrichedDataSetName \code{string} - Name of Enriched Data Set object (\code{list}) at sites' servers - Default: 'CCP.EnrichedDataSet'
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
@@ -66,7 +66,7 @@ ds.UnpackEnrichedDataSet <- function(EnrichedDataSetName = "CCP.EnrichedDataSet"
   Messages$Assignment <- purrr::list_c(Messages$Assignment)
 
   # Add topic element to start of vector
-  Messages$Assignment <- c(Topic = "Object assignment on servers",
+  Messages$Assignment <- c(Topic = "Object assignment on sites' servers",
                            Messages$Assignment)
 
 

@@ -12,7 +12,7 @@ ds.CCP.GetCohortDescription(
 )
 }
 \arguments{
-\item{DataSetName}{\code{string} - Name of Data Set object (list) on server, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet" - Default: "EnrichedDataSet"}
+\item{DataSetName}{\code{string} - Name of Data Set object (list) on sites' servers, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet" - Default: "EnrichedDataSet"}
 
 \item{Stage}{\code{string} - Indicating the transformation stage of the described data set, one of "Source" / "Refined" / "Enriched" - Default: "Enriched"}
 
@@ -29,7 +29,7 @@ A \code{list} containing descriptive statistics characterizing patient cohort:
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} \cr\cr
-Obtain Server-specific and aggregated descriptive characteristics about the patient cohort to be analyzed.
+Obtain Site-specific and aggregated descriptive characteristics about the patient cohort to be analyzed.
 }
 \details{
 Linked to server-side \code{AGGREGATE} function \code{GetCohortDescriptionDS()}.

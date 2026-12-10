@@ -5,14 +5,14 @@
 #'
 #' @param CCPData \code{Named list} of \code{data.frames} - CCP test data
 #' @param CCPData.Mode \code{string} - One of:
-#'                                      \itemize{ \item 'Single' - Data in 'CCPData' contains data from a single site (or test data) that can be distributed randomly between virtual servers
+#'                                      \itemize{ \item 'Single' - Data in 'CCPData' contains data from a single site (or test data) that can be distributed randomly between virtual Sites
 #'                                                \item 'Multi' - Data in 'CCPData' contains a list with multi-site data
 #'                                                \item 'Auto' - Functions tries to determine from structure of 'CCPData' which mode should be used (Default) }
-#' @param NumberOfServers \code{integer} - The number of virtual servers to install
-#' @param NumberOfPatientsPerServer \code{integer} - Optional value to restrict size of data set for faster testing - Default: NULL
+#' @param NumberOfSites \code{integer} - The number of virtual Sites to install
+#' @param NumberOfPatientsPerSite \code{integer} - Optional value to restrict size of data set for faster testing - Default: NULL
 #' @param AddedDsPackages \code{character vector} - Server-side DataSHIELD packages to be added to default (dsBase, dsCCPhos) - Default: NULL
 #' @param Resources \code{Named list} of \code{resourcer::Resource} objects - Default: NULL
-#' @param WorkingDirectory \code{string} - Optional custom working directory for virtual servers - Default: Hidden folder in R session's temporary directory (see \code{?DSLite::newDSLiteServer()})
+#' @param WorkingDirectory \code{string} - Optional custom working directory for virtual Sites - Default: Hidden folder in R session's temporary directory (see \code{?DSLite::newDSLiteServer()})
 #'
 #' @return A \code{list} of \code{DSConnection}-objects
 #'
@@ -22,8 +22,8 @@
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ConnectToVirtualCCP <- function(CCPData,
                                 CCPData.Mode = "Auto",
-                                NumberOfServers = 1,
-                                NumberOfPatientsPerServer = NULL,
+                                NumberOfSites = 1,
+                                NumberOfPatientsPerSite = NULL,
                                 AddedDsPackages = NULL,
                                 Resources = NULL,
                                 WorkingDirectory = file.path(tempdir(), ".dslite"))
@@ -33,8 +33,8 @@ ConnectToVirtualCCP <- function(CCPData,
   # CCPData <- TestData
   # CCPData <- readRDS("../Data/CCP/PanCancerDFCI/CCPData/TestData.PanCancerDFCI_1.rds")
   # CCPData.Mode <- "Auto"
-  # NumberOfServers <- 3
-  # NumberOfPatientsPerServer <- 1000
+  # NumberOfSites <- 3
+  # NumberOfPatientsPerSite <- 1000
   # AddedDsPackages <- NULL
   # Resources <- NULL
   # WorkingDirectory <- file.path(tempdir(), ".dslite")
@@ -44,13 +44,13 @@ ConnectToVirtualCCP <- function(CCPData,
 
   # --- Argument Validation ---
   assert_that(is.string(CCPData.Mode),
-              is.count(NumberOfServers),
+              is.count(NumberOfSites),
               is.string(WorkingDirectory))
-  if (!is.null(NumberOfPatientsPerServer)) { assert_that(is.count(NumberOfPatientsPerServer)) }
+  if (!is.null(NumberOfPatientsPerSite)) { assert_that(is.count(NumberOfPatientsPerSite)) }
   if (!is.null(AddedDsPackages)) { assert_that(is.character(AddedDsPackages)) }
   if (!(CCPData.Mode %in% c("Auto", "Single", "Multi"))) { stop("ERROR: Value of argument 'CCPData.Mode' must be one of 'Auto' / 'Single' / 'Multi'.") }
-  # Limit value of NumberOfServers to 26 (= Letters in alphabet)
-  if (NumberOfServers > 26) { stop("Maximum value for 'NumberOfServers' is 26.", call. = FALSE) }
+  # Limit value of NumberOfSites to 26 (= Letters in alphabet)
+  if (NumberOfSites > 26) { stop("Maximum value for 'NumberOfSites' is 26.", call. = FALSE) }
 
 #-------------------------------------------------------------------------------
 
@@ -64,12 +64,12 @@ ConnectToVirtualCCP <- function(CCPData,
       if (all(names(CCPData) %in% dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Source) | all(names(CCPData) %in% dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Refined))
       {
           CCPData.Mode <- "Single"
-          dsFredaClient::PrintSoloMessage(c(Info = "Set data mode to 'Single', assuming CCP data from a single site, to be randomly distributed between virtual servers."))
+          dsFredaClient::PrintSoloMessage(c(Info = "Set data mode to 'Single', assuming CCP data from a single site, to be randomly distributed between virtual Sites."))
 
       } else if (all(names(CCPData[[1]]) %in% dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Source) | all(names(CCPData[[1]]) %in% dsCCPhosClient::FREDAModule.CCP$MetaData$Tables$TableName.Refined)) {
 
           CCPData.Mode <- "Multi"
-          dsFredaClient::PrintSoloMessage(c(Info = "Set data mode to 'Multi', assuming multi-site CCP data. Each virtual server will be assigned data from one site."))
+          dsFredaClient::PrintSoloMessage(c(Info = "Set data mode to 'Multi', assuming multi-site CCP data. Each virtual Site will be assigned data from one site."))
 
       } else {
 
@@ -78,11 +78,11 @@ ConnectToVirtualCCP <- function(CCPData,
   }
 
 
-  # Create distinct server data from single-site data passed in 'CCPData'
+  # Create distinct Site data from single-site data passed in 'CCPData'
   if (CCPData.Mode == "Single")
   {
-      # Determine names of virtual servers (here: ServerA, ServerB, ...)
-      ServerNames <- paste0("Server", LETTERS[1:NumberOfServers])
+      # Determine names of virtual Sites (here: SiteA, SiteB, ...)
+      SiteNames <- paste0("Site", LETTERS[1:NumberOfSites])
 
       AllPatientIDs <- NULL
 
@@ -97,30 +97,30 @@ ConnectToVirtualCCP <- function(CCPData,
       }
 
       CountTotalPatients <- n_distinct(AllPatientIDs)
-      PatientsPerServer <- floor(CountTotalPatients / NumberOfServers)
+      PatientsPerSite <- floor(CountTotalPatients / NumberOfSites)
 
-      # Check if NumberOfPatientsPerServer has a feasible value and adopt it for PatientsPerServer
-      if (!is.null(NumberOfPatientsPerServer))
+      # Check if NumberOfPatientsPerSite has a feasible value and adopt it for PatientsPerSite
+      if (!is.null(NumberOfPatientsPerSite))
       {
-          if (NumberOfPatientsPerServer > PatientsPerServer)
+          if (NumberOfPatientsPerSite > PatientsPerSite)
           {
-              stop(paste0("Not enough patients in 'CCPData' for entered 'NumberOfPatientsPerServer'. Proposal value is equal or lower than ", PatientsPerServer, ". Alternatively reduce 'NumberOfServers'."), call. = FALSE)
+              stop(paste0("Not enough patients in 'CCPData' for entered 'NumberOfPatientsPerSite'. Proposal value is equal or lower than ", PatientsPerSite, ". Alternatively reduce 'NumberOfSites'."), call. = FALSE)
           } else {
-              PatientsPerServer <- NumberOfPatientsPerServer
+              PatientsPerSite <- NumberOfPatientsPerSite
           }
       }
 
-      ServerData <- list()
+      SiteData <- list()
 
-      # Get distinct server data for every virtual server
-      for (i in 1:NumberOfServers)
+      # Get distinct Site data for every virtual Site
+      for (i in 1:NumberOfSites)
       {
           # Get a random sample of PatientIDs
-          ServerPatientIDs <- sample(AllPatientIDs,
-                                     size = PatientsPerServer)
+          SitePatientIDs <- sample(AllPatientIDs,
+                                     size = PatientsPerSite)
 
           # Get data subsets that relate to sampled PatientIDs
-          ServerData[[ServerNames[i]]] <- CCPData %>%
+          SiteData[[SiteNames[i]]] <- CCPData %>%
                                               map(function(Table)
                                               {
                                                   if (length(Table) == 0)
@@ -131,36 +131,36 @@ ConnectToVirtualCCP <- function(CCPData,
 
                                                       if ("patient-id" %in% names(Table))
                                                       {
-                                                          return(Table %>% filter(.data[["patient-id"]] %in% ServerPatientIDs) %>% as.data.frame())
+                                                          return(Table %>% filter(.data[["patient-id"]] %in% SitePatientIDs) %>% as.data.frame())
 
                                                       } else if ("PatientID" %in% names(Table)) {
 
-                                                          return(Table %>% filter(.data[["PatientID"]] %in% ServerPatientIDs) %>% as.data.frame())
+                                                          return(Table %>% filter(.data[["PatientID"]] %in% SitePatientIDs) %>% as.data.frame())
 
                                                       } else if ("_id" %in% names(Table)) {
 
-                                                          return(Table %>% filter(.data[["_id"]] %in% ServerPatientIDs) %>% as.data.frame())
+                                                          return(Table %>% filter(.data[["_id"]] %in% SitePatientIDs) %>% as.data.frame())
 
                                                       } else { return(Table) }
                                                   }
                                               })
 
           # Update AllPatientIDs: Delete used-up PatientIDs
-          AllPatientIDs <- AllPatientIDs[!(AllPatientIDs %in% ServerPatientIDs)]
+          AllPatientIDs <- AllPatientIDs[!(AllPatientIDs %in% SitePatientIDs)]
       }
 
   } else if (CCPData.Mode == "Multi") {
 
-      ServerData <- CCPData
+      SiteData <- CCPData
   }
 
 
-  # Build virtual servers in global environment
+  # Build virtual Sites in global environment
   #-----------------------------------------------------------------------------
-  for (i in 1:length(ServerData))
+  for (i in 1:length(SiteData))
   {
-      assign(x = paste0("Server_", names(ServerData)[i]),
-             value = DSLite::newDSLiteServer(tables = ServerData[[i]],
+      assign(x = paste0("Site_", names(SiteData)[i]),
+             value = DSLite::newDSLiteServer(tables = SiteData[[i]],
                                              resources = Resources,
                                              config = DSLite::defaultDSConfiguration(include = c("dsBase",
                                                                                                  "resourcer",
@@ -171,8 +171,8 @@ ConnectToVirtualCCP <- function(CCPData,
              envir = .GlobalEnv)
 
       # Add login data to login builder
-      LoginBuilder$append(server = names(ServerData)[i],
-                          url = paste0("Server_", names(ServerData)[i]),
+      LoginBuilder$append(server = names(SiteData)[i],
+                          url = paste0("Site_", names(SiteData)[i]),
                           driver = "DSLiteDriver")
   }
 
@@ -180,7 +180,7 @@ ConnectToVirtualCCP <- function(CCPData,
   # Returns a data.frame of login data
   LoginData <- LoginBuilder$build()
 
-  # Get list of DSConnection objects of all servers
+  # Get list of DSConnection objects of all virtual servers
   CCPConnections <- DSI::datashield.login(logins = LoginData,
                                           assign = TRUE,
                                           opts = list(low_speed_time = 0, low_speed_limit = 0))

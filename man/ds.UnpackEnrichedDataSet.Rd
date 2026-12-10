@@ -11,7 +11,7 @@ ds.UnpackEnrichedDataSet(
 )
 }
 \arguments{
-\item{EnrichedDataSetName}{\code{string} - Name of Enriched Data Set object (\code{list}) on server - Default: 'CCP.EnrichedDataSet'}
+\item{EnrichedDataSetName}{\code{string} - Name of Enriched Data Set object (\code{list}) at sites' servers - Default: 'CCP.EnrichedDataSet'}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 
@@ -21,7 +21,7 @@ ds.UnpackEnrichedDataSet(
 A \code{list} of messages about object assignment for monitoring purposes
 }
 \description{
-Make tables within Enriched Data Set (\code{list} object) directly addressable in R server sessions.
+Make tables within Enriched Data Set (\code{list} object) directly addressable in sites' R server sessions.
 }
 \details{
 Linked to server-side \code{ASSIGN} method \code{ExtractFromListDS()}

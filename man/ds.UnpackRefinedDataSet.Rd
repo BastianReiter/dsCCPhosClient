@@ -11,7 +11,7 @@ ds.UnpackRefinedDataSet(
 )
 }
 \arguments{
-\item{RefinedDataSetName}{\code{string} - Name of Refined Data Set object (list) on server - Default: 'CCP.RefinedDataSet'}
+\item{RefinedDataSetName}{\code{string} - Name of Refined Data Set object (list) on sites' servers - Default: 'CCP.RefinedDataSet'}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 
@@ -21,7 +21,7 @@ ds.UnpackRefinedDataSet(
 A \code{list} of messages about object assignment for monitoring purposes
 }
 \description{
-Make tables within Refined Data Set (\code{list} object) directly addressable in R server sessions
+Make tables within Refined Data Set (\code{list} object) directly addressable in sites' R server sessions
 }
 \details{
 Linked to server-side \code{ASSIGN} function \code{ExtractFromListDS()}
