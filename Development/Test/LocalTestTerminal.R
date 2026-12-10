@@ -43,7 +43,7 @@ options(datashield.errors.print = TRUE)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Establish Connections to virtual servers using dsCCPhosClient::ConnectToVirtualCCP()
+# Establish Connections to virtual Sites using dsCCPhosClient::ConnectToVirtualCCP()
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #TestData <- readRDS("../dsCCPhos/Development/Data/RealData/CCPRealData_Frankfurt.rds")
@@ -56,7 +56,7 @@ TestData <- readRDS("../Data/CCP/CCPTestData2026.rds")
 #                                        format = "csv")
 
 
-# Using test data from servers
+# Using test data from Sites
 # TestDataReal <- readRDS("../dsFreda/Development/Test/ServersTestData.rds") %>% purrr::pluck("Berlin")
 # TableNameLookup <- dsCCPhos::FREDAModule.CCP$MetaData$Tables %>% select(TableName.Refined, TableName.Source) %>% tibble::deframe()
 # names(TestDataReal) <- TableNameLookup[names(TestDataReal)]
@@ -87,8 +87,8 @@ TestData <- readRDS("../Data/CCP/CCPTestData2026.rds")
 
 
 CCPConnections <- dsCCPhosClient::ConnectToVirtualCCP(CCPData = TestData,
-                                                      NumberOfServers = 3,
-                                                      NumberOfPatientsPerServer = 2500,
+                                                      NumberOfSites = 3,
+                                                      NumberOfPatientsPerSite = 2500,
                                                       AddedDsPackages = c("dsFreda",
                                                                           "dsTidyverse"))
                                       #Resources = list(TestResource = TestResource))
@@ -98,10 +98,10 @@ CCPConnections <- dsCCPhosClient::ConnectToVirtualCCP(CCPData = TestData,
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Check server requirements using dsCCPhosClient::CheckServerRequirements()
+# Check Site requirements using dsCCPhosClient::CheckSiteRequirements()
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-CheckServerRequirements()
+CheckSiteRequirements()
 
 
 # datashield.pkg_status(conns = CCPConnections)
@@ -110,10 +110,10 @@ CheckServerRequirements()
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Load Source Data Set (SDS) from Opal data base to R sessions on servers
+# Load Source Data Set (SDS) from Opal data base to R sessions at sites
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-CCP.LoadSourceDataSet(ServerSpecifications = NULL)
+CCP.LoadSourceDataSet(SiteSpecifications = NULL)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -142,7 +142,7 @@ SDSTableCheck$TableStatus
 # SDSValidationReports <- ds.GetSDSValidationReport()
 
 # ValidationSummaries <- SDSValidationReports %>%
-#                             map(function(Server)
+#                             map(function(Site)
 #                                 {
 #                                     map()
 #                                 })summary(report))
@@ -154,7 +154,7 @@ SDSTableCheck$TableStatus
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Optionally: Draw random sample from Source Data Set on servers
+# Optionally: Draw random sample from Source Data Set at sites
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ds.CCP.DrawSample(SourceDataSetName = "CCP.SourceDataSet",
@@ -205,22 +205,22 @@ FredaGUI::Widget.DataSetCheck(SDSCheckData = SDSTableCheck,
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Get overview of objects in server workspaces
+# Get overview of objects in Site workspaces
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# - Using dsCCPhosClient::GetServerWorkspaceInfo() and dsCCPhosClient::ds.GetObjectMetaData()
+# - Using dsCCPhosClient::GetSiteWorkspaceInfo() and dsCCPhosClient::ds.GetObjectMetaData()
 #-------------------------------------------------------------------------------
 
 # Collect comprehensive information about all workspace objects
-ServerWorkspaceInfo <- GetServerWorkspaceInfo()
+SiteWorkspaceInfo <- GetSiteWorkspaceInfo()
 
-# Overview of all objects in server R sessions
-View(ServerWorkspaceInfo$Overview$All)
+# Overview of all objects at sites' server R sessions
+View(SiteWorkspaceInfo$Overview$All)
 
-# Detailed meta data of a particular object (also part of ServerWorkspaceInfo)
+# Detailed meta data of a particular object (also part of SiteWorkspaceInfo)
 ObjectMetaData <- ds.GetObjectMetaData(ObjectName = "RDS_Patient")
 
 # Explore Object meta data: Structural overview
-View(ObjectMetaData$ServerA$Structure)
+View(ObjectMetaData$SiteA$Structure)
 
 # Get type of feature 'PatientID'
 ObjectMetaData$FirstEligible$DataTypes["PatientID"]
@@ -246,13 +246,13 @@ Exploration <-dsFredaClient::GetExplorationData(OrderList = list(CCP.EDS.Diagnos
                                                                                      "CountDiagnoses")))
 
 
-Proc <- Widget.ServerExplorer(ServerWorkspaceInfo = ServerWorkspaceInfo,
+Proc <- Widget.SiteExplorer(SiteWorkspaceInfo = SiteWorkspaceInfo,
                               ExplorationData = Exploration,
                               EnableLiveConnection = TRUE,
                               RunAutonomously = TRUE,
                               UseVirtualConnections = FALSE)
 
-FredaGUI::Widget.ServerExplorer()
+FredaGUI::Widget.SiteExplorer()
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -296,28 +296,28 @@ ICD10 <- dsFredaClient::ds.GetFrequencyTable(TableName = "CCP.EDS.Diagnosis",
 PatientCount.TimeSeries <- DisplayTimeSeries(TimeSeriesData = CohortDescription$CohortSize_OverTime,
                                              TimePointFeature = "DiagnosisYear",
                                              ValueFeature = "PatientCount",
-                                             GroupingFeature = "Server",
+                                             GroupingFeature = "Site",
                                              IncludeMissingTimePoints = TRUE)
 
 
 Plot <- CohortDescription$CohortSize_OverTime %>%
-            filter(Server == "All") %>%
+            filter(Site == "All") %>%
             MakeColumnPlot(XFeature = DiagnosisYear,
                            YFeature = PatientCount,
-                           GroupingFeature = "Server")
+                           GroupingFeature = "Site")
 
 
 Plot <- CohortDescription$GenderDistribution %>%
-            filter(Server != "All") %>%
+            filter(Site != "All") %>%
             MakeColumnPlot(XFeature = Gender,
                            YFeature = N,
-                           GroupingFeature = Server)
+                           GroupingFeature = Site)
 
 Plot <- CohortDescription$AgeDistribution %>%
-            filter(Server != "All") %>%
+            filter(Site != "All") %>%
             MakeColumnPlot(XFeature = AgeGroup,
                            YFeature = N,
-                           GroupingFeature = Server)
+                           GroupingFeature = Site)
 
 
 
@@ -367,7 +367,7 @@ Test <- ds.GetTTEModel(TableName = "AnalysisDataSet",
 library(ggplot2)
 library(ggsurvfit)
 
-Test$ServerC %>%
+Test$SiteC %>%
     ggsurvfit()
 
 
@@ -382,25 +382,25 @@ Test <- ds.GetFrequencyTable(TableName = "EDS_Diagnosis",
                              MaxNumberCategories = 20)
 
 RelativeFrequencies <- Test$RelativeFrequencies %>%
-                            mutate(across(-Server, ~ paste0("(", round(.x * 100, 0), "%)")))
+                            mutate(across(-Site, ~ paste0("(", round(.x * 100, 0), "%)")))
 
 TableData <- Test$AbsoluteFrequencies %>%
                   mutate(across(everything(), as.character)) %>%
                   bind_rows(RelativeFrequencies) %>%
-                  group_by(Server) %>%
+                  group_by(Site) %>%
                       summarize(across(everything(), ~ paste0(.x, collapse = "  ")))
 
 
 library(ggplot2)
 
 PlotData <- Test$AbsoluteFrequencies %>%
-                pivot_longer(cols = -Server,
+                pivot_longer(cols = -Site,
                              names_to = "Value",
                              values_to = "AbsoluteFrequency") %>%
-                filter(Server != "All")
+                filter(Site != "All")
 
 Plot <- ggplot(data = as.data.frame(PlotData),
-               mapping = aes(fill = Server,
+               mapping = aes(fill = Site,
                              x = Value,
                              y = AbsoluteFrequency)) +
             geom_bar(position = "stack",
@@ -409,7 +409,7 @@ Plot <- ggplot(data = as.data.frame(PlotData),
 Plot <- MakeColumnPlot(DataFrame = PlotData,
                        XFeature = Value,
                        YFeature = AbsoluteFrequency,
-                       GroupingFeature = Server)
+                       GroupingFeature = Site)
 
 
 
@@ -428,7 +428,7 @@ ds.mean(x = "EDS_Patients$PatientAgeAtDiagnosis",
 
 MetaData_EDS_Patients <- ds.GetObjectMetaData(ObjectName = "EDS_Patients")
 
-View(MetaData_EDS_Patients$ServerA$ContentOverview)
+View(MetaData_EDS_Patients$SiteA$ContentOverview)
 
 
 SampleStatistics <- ds.GetSampleStatistics(TableName = "EDS_Patients",
@@ -438,9 +438,9 @@ SampleStatistics <- ds.GetSampleStatistics(TableName = "EDS_Patients",
 TestPlot <- MakeBoxPlot(SampleStatistics = SampleStatistics,
                         AxisTitle_y = "Patient age at diagnosis",
                         FillPalette = c("All" = Freda::FredaColors$MediumGrey,
-                                        "ServerA" = Freda::FredaColors$Primary,
-                                        "ServerB" = Freda::FredaColors$Secondary,
-                                        "ServerC" = Freda::FredaColors$Tertiary))
+                                        "SiteA" = Freda::FredaColors$Primary,
+                                        "SiteB" = Freda::FredaColors$Secondary,
+                                        "SiteC" = Freda::FredaColors$Tertiary))
 
 TestPlot
 
@@ -503,14 +503,14 @@ dsSurvivalClient::ds.Surv(time='EVENT',
                           objectname='TestSurv',
                           type='right')
 
-# Using own function as workaround to create Surv() object on servers
+# Using own function as workaround to create Surv() object at sites
 ds.CreateSurvObject(TableName = "AnalysisData",
                     TimeFeature = "TimeFollowUp",
                     EventFeature = "IsDocumentedDeceased",
                     MinFollowUpTime = 20,
                     OutputName = "SurvObject")
 
-CCPhosApp::Widget.ServerExplorer()
+CCPhosApp::Widget.SiteExplorer()
 
 # build Cox model
 coxph_model_full <- dsSurvivalClient::ds.coxph.SLMA(formula = 'SurvObject~AnalysisData$UICCStageCategory')
@@ -562,7 +562,7 @@ plot_life.table(res_2, "strata")
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Log out from all servers
+# Log out from all Sites
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 DSI::datashield.logout(CCPConnections)
@@ -582,7 +582,7 @@ DSI::datashield.logout(CCPConnections)
 #                         m = 1,
 #                         seed = 123)
 #
-# SyntheticData <- SyntheticData$ServerTotal$Warning
+# SyntheticData <- SyntheticData$SiteTotal$Warning
 #
 #
 # SyntheticData

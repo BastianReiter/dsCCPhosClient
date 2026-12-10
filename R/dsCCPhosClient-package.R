@@ -29,9 +29,9 @@
 #' @importFrom dsFredaClient ExploreFeature
 #' @importFrom dsFredaClient GetEligibleValues
 #' @importFrom dsFredaClient GetExplorationData
-#' @importFrom dsFredaClient GetServerOpalDBInfo
-#' @importFrom dsFredaClient GetServerResourcesInfo
-#' @importFrom dsFredaClient GetServerWorkspaceInfo
+#' @importFrom dsFredaClient GetSiteOpalDBInfo
+#' @importFrom dsFredaClient GetSiteResourcesInfo
+#' @importFrom dsFredaClient GetSiteWorkspaceInfo
 #' @importFrom dsFredaClient MakeFunctionMessage
 #' @importFrom dsFredaClient PrintMessages
 #' @importFrom magrittr %>%
@@ -97,10 +97,10 @@ dsFredaClient::GetEligibleValues
 dsFredaClient::GetExplorationData
 
 #' @export
-dsFredaClient::GetServerOpalDBInfo
+dsFredaClient::GetSiteOpalDBInfo
 
 #' @export
-dsFredaClient::GetServerResourcesInfo
+dsFredaClient::GetSiteResourcesInfo
 
 #' @export
-dsFredaClient::GetServerWorkspaceInfo
+dsFredaClient::GetSiteWorkspaceInfo

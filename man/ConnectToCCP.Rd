@@ -4,16 +4,16 @@
 \alias{ConnectToCCP}
 \title{ConnectToCCP}
 \usage{
-ConnectToCCP(ServerSpecifications, proxyurl = "http://localhost")
+ConnectToCCP(SiteSpecifications, proxyurl = "http://localhost")
 }
 \arguments{
-\item{ServerSpecifications}{\code{data.frame} - Login data of CCP sites}
+\item{SiteSpecifications}{\code{data.frame} - Login data of CCP sites}
 }
 \value{
 A list of \code{DSConnection}-objects
 }
 \description{
-Takes credentials of CCP servers and returns a list of DSConnection-objects. Has to be executed from within a CCP bridgehead R server session.
+Takes credentials of CCP Sites and returns a list of DSConnection-objects. Has to be executed from within a CCP bridgehead R server session.
 }
 \author{
 Bastian Reiter

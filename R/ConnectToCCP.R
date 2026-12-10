@@ -1,9 +1,9 @@
 
 #' ConnectToCCP
 #'
-#' Takes credentials of CCP servers and returns a list of DSConnection-objects. Has to be executed from within a CCP bridgehead R server session.
+#' Takes credentials of CCP Sites and returns a list of DSConnection-objects. Has to be executed from within a CCP bridgehead R server session.
 #'
-#' @param ServerSpecifications \code{data.frame} - Login data of CCP sites
+#' @param SiteSpecifications \code{data.frame} - Login data of CCP sites
 #'
 #' @return A list of \code{DSConnection}-objects
 #'
@@ -11,12 +11,12 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ConnectToCCP <- function(ServerSpecifications,
+ConnectToCCP <- function(SiteSpecifications,
                          proxyurl = "http://localhost")
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # ServerSpecifications = Credentials
+  # SiteSpecifications = Credentials
   # proxyurl = "http://localhost"
 
   # --- Argument Validation ---
@@ -31,11 +31,11 @@ ConnectToCCP <- function(ServerSpecifications,
   LoginBuilder <- DSI::newDSLoginBuilder(.silent = FALSE)
 
   # Append credentials of participating Sites
-  for (i in 1:nrow(ServerSpecifications))
+  for (i in 1:nrow(SiteSpecifications))
   {
-      LoginBuilder$append(server = ServerSpecifications$ServerName[i],
-                          url = ServerSpecifications$URL[i],
-                          token = ServerSpecifications$Token[i])
+      LoginBuilder$append(server = SiteSpecifications$SiteName[i],
+                          url = SiteSpecifications$URL[i],
+                          token = SiteSpecifications$Token[i])
   }
 
   # Returns a data frame of login data to CCP Sites
@@ -44,7 +44,7 @@ ConnectToCCP <- function(ServerSpecifications,
   # Perform login process and get list of DSConnection objects of all servers
   CCPConnections <- DSI::datashield.login(logins = LoginData,
                                           assign = TRUE,
-                                          opts = list(ssl_verifypeer = FALSE, low_speed_time = 0, low_speed_limit = 0),   # These default settings overrides are important to make sure server do not retry requests after a certain time, interrupting server processes and causing 502 errors
+                                          opts = list(ssl_verifypeer = FALSE, low_speed_time = 0, low_speed_limit = 0),   # These default settings overrides are important to make sure servers do not retry requests after a certain time, interrupting server processes and causing 502 errors
                                           failSafe = TRUE)
 
 #--- Return DSConnection objects -----------------------------------------------

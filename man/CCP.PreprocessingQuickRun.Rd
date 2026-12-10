@@ -5,7 +5,7 @@
 \title{CCP.PreprocessingQuickRun}
 \usage{
 CCP.PreprocessingQuickRun(
-  ServerSpecifications = NULL,
+  SiteSpecifications = NULL,
   MetaDataKey = NULL,
   GetReports = TRUE,
   RunAssignmentChecks = FALSE,
@@ -17,17 +17,17 @@ CCP.PreprocessingQuickRun(
 )
 }
 \arguments{
-\item{ServerSpecifications}{\code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of server-specific project names (in case they are differing) - Default: \code{NULL} for virtual project}
+\item{SiteSpecifications}{\code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of Site-specific project names (in case they are differing) - Default: \code{NULL} for virtual project}
 
-\item{GetReports}{\code{logical} - Indicating whether reporting objects should be obtained from the servers. Can be set to \code{FALSE} to save time. - Default: \code{TRUE}}
+\item{GetReports}{\code{logical} - Indicating whether reporting objects should be obtained from the sites. Can be set to \code{FALSE} to save time. - Default: \code{TRUE}}
 
 \item{RunAssignmentChecks}{\code{logical} Indicating whether assignment checks should be performed or omitted for reduced execution time - Default: \code{TRUE}}
 
-\item{RunSeparately}{\code{logical} - Indicating whether time-consuming functions should be run separately for each server. This can be done for testing purposes or if timeout issues arise. - Default: \code{FALSE}}
+\item{RunSeparately}{\code{logical} - Indicating whether time-consuming functions should be run separately for each site. This can be done for testing purposes or if timeout issues arise. - Default: \code{FALSE}}
 
-\item{SaveWorkspace}{\code{logical} - Whether server-side R session workspaces should be saved after preprocessing. Default - \code{FALSE}}
+\item{SaveWorkspace}{\code{logical} - Whether sites' R session workspaces should be saved after preprocessing. Default - \code{FALSE}}
 
-\item{SaveWorkspace.Name}{\code{string} - The name of server-side R session workspaces saves - Default: 'Workspace_(Timestamp)'}
+\item{SaveWorkspace.Name}{\code{string} - The name of sites' R session workspaces saves - Default: 'Workspace_(Timestamp)'}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 

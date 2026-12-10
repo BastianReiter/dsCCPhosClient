@@ -2,15 +2,15 @@
 
 export(CCP.LoadSourceDataSet)
 export(CCP.PreprocessingQuickRun)
-export(CheckServerRequirements)
+export(CheckSiteRequirements)
 export(ConnectToCCP)
 export(ConnectToVirtualCCP)
 export(ExploreFeature)
 export(GetEligibleValues)
 export(GetExplorationData)
-export(GetServerOpalDBInfo)
-export(GetServerResourcesInfo)
-export(GetServerWorkspaceInfo)
+export(GetSiteOpalDBInfo)
+export(GetSiteResourcesInfo)
+export(GetSiteWorkspaceInfo)
 export(ds.CCP.DrawSample)
 export(ds.CCP.EnrichData)
 export(ds.CCP.GetCohortDescription)
@@ -44,9 +44,9 @@ importFrom(dsFredaClient,
   ExploreFeature,
   GetEligibleValues,
   GetExplorationData,
-  GetServerOpalDBInfo,
-  GetServerResourcesInfo,
-  GetServerWorkspaceInfo,
+  GetSiteOpalDBInfo,
+  GetSiteResourcesInfo,
+  GetSiteWorkspaceInfo,
   MakeFunctionMessage,
   PrintMessages,
   ds.ExtractFromList,
